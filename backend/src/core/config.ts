@@ -24,7 +24,6 @@ interface ConfigSchema {
   aws: {
     awsRegion: string
     awsEndpoint: null
-    logGroupName: string
     uploadBucket: string
     secretManagerSalt: string
   }
@@ -215,11 +214,6 @@ const config: Config<ConfigSchema> = convict({
       format: '*',
       default: null,
       env: 'AWS_ENDPOINT',
-    },
-    logGroupName: {
-      doc: 'Name of Cloudwatch log group to write application logs to',
-      default: 'postmangovsg-beanstalk-prod',
-      env: 'AWS_LOG_GROUP_NAME',
     },
     uploadBucket: {
       doc: 'Name of the S3 bucket that is used to store file uploads',
@@ -752,7 +746,6 @@ switch (config.get('env')) {
       unsubscribeUrl: 'https://legacy-staging.postman.gov.sg/unsubscribe',
       aws: {
         uploadBucket: 'postmangovsg-dev-upload',
-        logGroupName: 'postmangovsg-beanstalk-staging',
       },
       session: {
         cookieSettings: {
@@ -773,7 +766,6 @@ switch (config.get('env')) {
       unsubscribeUrl: 'http://localhost:3000/unsubscribe',
       aws: {
         uploadBucket: 'postmangovsg-dev-upload',
-        logGroupName: 'postmangovsg-beanstalk-testing',
       },
       database: {
         dialectOptions: {
