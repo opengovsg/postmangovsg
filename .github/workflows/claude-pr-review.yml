@@ -58,8 +58,8 @@ jobs:
             REPO: ${{ github.repository }}
             PR NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
 
-            Review this pull request. Follow this repository's AGENTS.md conventions
-            if the file exists.
+            Review this pull request. Follow REVIEW.md if it exists; otherwise
+            follow this repository's AGENTS.md conventions.
 
             Post concise inline findings for actionable issues. Post a short top-level summary when the review is complete.
             Only post GitHub comments. Do not edit files or open commits.
