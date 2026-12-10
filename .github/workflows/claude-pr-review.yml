@@ -9,10 +9,10 @@ on:
 jobs:
   claude-review:
     # Full review: auto on open/ready (non-draft), or manual @claude on PR conversation.
-    # This repo is public. Fork PRs get no secrets on pull_request, so they are skipped;
-    # a write-access user's @claude reviews them. No author_association allow-list:
-    # GitHub reports private org members as CONTRIBUTOR. The action refuses commenters
-    # without write access before Claude starts.
+    # This repo is public. Fork PRs are never reviewed: the pull_request check skips them,
+    # and allow_fork_prs below makes the action skip @claude on them. No author_association
+    # allow-list: GitHub reports private org members as CONTRIBUTOR. The action refuses
+    # commenters without write access before Claude starts.
     # issue_comment fires for PR conversation comments; the pull_request check
     # filters out plain (non-PR) issues.
     if: >
@@ -50,11 +50,9 @@ jobs:
           claude_code_oauth_token: ${{ secrets.ANTHROPIC_AWS_API_KEY }}
           trigger_phrase: "@claude"
           track_progress: true
-          # The action restores CLAUDE.md, AGENTS.md and .claude/ from the base branch on
-          # fork PRs; other files, REVIEW.md included, come from the fork.
-          allow_fork_prs: "true"
-          # Pinned, not left to defaults: only users with write access can start a run,
-          # so public commenters never reach Claude or its bill.
+          # Pinned, not left to defaults: no fork PRs, and only users with write access
+          # can start a run, so public commenters never reach Claude or its bill.
+          allow_fork_prs: "false"
           allowed_non_write_users: ""
           prompt: |
             REPO: ${{ github.repository }}
@@ -70,7 +68,7 @@ jobs:
           # or https://docs.claude.com/en/docs/claude-code/cli-reference for available options
           # Without --permission-mode default the action uses auto mode, where a safety review
           # can approve tools outside --allowedTools. Tag mode allows git push on its own,
-          # which on a fork PR would push the fork's commits to a pr-N branch here.
+          # and this workflow only reviews.
           claude_args: |
             --model claude-opus-5-5
             --effort high
