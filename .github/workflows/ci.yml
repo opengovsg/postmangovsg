@@ -111,6 +111,8 @@ jobs:
       - run: npm ci
       - name: Lint app code
         run: npm run lint-no-fix
+      - name: Run tests
+        run: npm test
   test-frontend:
     runs-on: ubuntu-latest
     defaults:
@@ -137,3 +139,18 @@ jobs:
         run: npm run lint-no-fix
       - name: Run tests
         run: npm test
+  lint-sst:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./sst
+    steps:
+      - uses: actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26 # v3.7.0
+      - uses: actions/setup-node@3235b876344d2a9aa001b8d1453c930bba69e610 # v3.9.1
+        with:
+          node-version-file: .nvmrc
+      - name: Lint lock file
+        run: npx lockfile-lint --type npm --path package-lock.json -o "https:" -o "file:" --allowed-hosts npm
+      - run: npm ci
+      - name: Lint app code
+        run: npm run lint-no-fix

@@ -10,6 +10,7 @@
     "remove": "sst remove",
     "console": "sst console",
     "typecheck": "tsc --noEmit",
+    "lint-no-fix": "tsc --noEmit && oxlint && oxfmt --check '**/*.{js,ts}'",
     "precommit": "lint-staged"
   },
   "devDependencies": {

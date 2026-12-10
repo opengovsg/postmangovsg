@@ -33,7 +33,7 @@ const sendCampaign = async (req: Request, res: Response): Promise<Response> => {
         formattedTiming
       )
     }
-    if (jobCount == 0) {
+    if (jobCount === 0) {
       jobIds = await JobService.sendCampaign({
         campaignId: +campaignId,
         rate: +rate,
