@@ -8,7 +8,7 @@ const logger = loggerWithLabel(module)
  * Gets metadata for ec2 instance
  * @see https://github.com/axios/axios/issues/647#issuecomment-322209906
  */
-const queryAwsMetadata = (): Promise<AxiosResponse> => {
+const queryAwsMetadata = async (): Promise<AxiosResponse> => {
   const CancelToken = axios.CancelToken
   const source = CancelToken.source()
 
@@ -16,7 +16,20 @@ const queryAwsMetadata = (): Promise<AxiosResponse> => {
     source.cancel('Getting AWS metadata timed out')
   }, 1000)
 
+  // ask the metadata service for a session token first.
+  // otherwise, an instance that requires IMDSv2 rejects the read below
+  // with a 401, and the app starts without its CloudWatch log transport
+  const { data: token } = await axios.put(
+    'http://169.254.169.254/latest/api/token',
+    null,
+    {
+      headers: { 'X-aws-ec2-metadata-token-ttl-seconds': '60' },
+      cancelToken: source.token,
+    }
+  )
+
   return axios.get('http://169.254.169.254/latest/meta-data/instance-id', {
+    headers: { 'X-aws-ec2-metadata-token': token },
     cancelToken: source.token,
   })
 }
