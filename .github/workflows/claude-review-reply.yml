@@ -33,6 +33,10 @@ jobs:
         with:
           claude_code_oauth_token: ${{ secrets.ANTHROPIC_AWS_API_KEY }}
           trigger_phrase: "@claude"
+          # Pinned, not left to defaults: no fork PRs, and only users with write access
+          # can start a run, so public commenters never reach Claude or its bill.
+          allow_fork_prs: "false"
+          allowed_non_write_users: ""
           # Without --permission-mode default the action uses auto mode, where a safety review
           # can approve tools outside --allowedTools.
           claude_args: |

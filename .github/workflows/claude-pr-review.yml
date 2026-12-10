@@ -53,6 +53,9 @@ jobs:
           # The action restores CLAUDE.md, AGENTS.md and .claude/ from the base branch on
           # fork PRs; other files, REVIEW.md included, come from the fork.
           allow_fork_prs: "true"
+          # Pinned, not left to defaults: only users with write access can start a run,
+          # so public commenters never reach Claude or its bill.
+          allowed_non_write_users: ""
           prompt: |
             REPO: ${{ github.repository }}
             PR NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
