@@ -71,5 +71,5 @@ jobs:
         env:
           CLAUDE_CODE_USE_ANTHROPIC_AWS: "1"
           ANTHROPIC_AWS_API_KEY: ${{ secrets.ANTHROPIC_AWS_API_KEY }}
-          ANTHROPIC_AWS_WORKSPACE_ID: ${{ secrets.ANTHROPIC_AWS_WORKSPACE_ID }}
+          ANTHROPIC_AWS_WORKSPACE_ID: ${{ vars.ANTHROPIC_AWS_WORKSPACE_ID }}
           AWS_REGION: us-east-1
