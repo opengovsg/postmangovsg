@@ -9,8 +9,10 @@ on:
 jobs:
   claude-review:
     # Full review: auto on open/ready (non-draft), or manual @claude on PR conversation.
-    # This repo is public. PRs from forks get no secrets, so they are skipped rather
-    # than failing, and @claude only runs for org members and collaborators.
+    # This repo is public. Fork PRs get no secrets on pull_request, so they are skipped;
+    # a write-access user's @claude reviews them. No author_association allow-list:
+    # GitHub reports private org members as CONTRIBUTOR. The action refuses commenters
+    # without write access before Claude starts.
     # issue_comment fires for PR conversation comments; the pull_request check
     # filters out plain (non-PR) issues.
     if: >
@@ -22,8 +24,7 @@ jobs:
             && github.event.pull_request.head.repo.full_name == github.repository)
         || (github.event_name == 'issue_comment'
             && github.event.issue.pull_request != null
-            && contains(github.event.comment.body, '@claude')
-            && contains(fromJson('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association))
+            && contains(github.event.comment.body, '@claude'))
       )
 
     runs-on: ubuntu-latest
@@ -49,12 +50,15 @@ jobs:
           claude_code_oauth_token: ${{ secrets.ANTHROPIC_AWS_API_KEY }}
           trigger_phrase: "@claude"
           track_progress: true
+          # The action restores CLAUDE.md, AGENTS.md and .claude/ from the base branch on
+          # fork PRs; other files, REVIEW.md included, come from the fork.
+          allow_fork_prs: "true"
           prompt: |
             REPO: ${{ github.repository }}
             PR NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
 
-            Review this pull request. Follow REVIEW.md if it exists; otherwise
-            follow this repository's AGENTS.md conventions.
+            Review this pull request. Follow this repository's AGENTS.md conventions
+            if the file exists.
 
             Post concise inline findings for actionable issues. Post a short top-level summary when the review is complete.
             Only post GitHub comments. Do not edit files or open commits.
@@ -62,12 +66,14 @@ jobs:
           # See https://github.com/anthropics/claude-code-action/blob/main/docs/usage.md
           # or https://docs.claude.com/en/docs/claude-code/cli-reference for available options
           # Without --permission-mode default the action uses auto mode, where a safety review
-          # can approve tools outside --allowedTools.
+          # can approve tools outside --allowedTools. Tag mode allows git push on its own,
+          # which on a fork PR would push the fork's commits to a pr-N branch here.
           claude_args: |
             --model claude-opus-5-5
             --effort high
             --permission-mode default
             --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*),Read,Glob,Grep"
+            --disallowedTools "Bash(git push:*)"
         env:
           CLAUDE_CODE_USE_ANTHROPIC_AWS: "1"
           ANTHROPIC_AWS_API_KEY: ${{ secrets.ANTHROPIC_AWS_API_KEY }}

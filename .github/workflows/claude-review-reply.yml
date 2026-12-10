@@ -9,9 +9,11 @@ jobs:
     # No author_association allow-list: GitHub reports org members as CONTRIBUTOR on
     # this event, which made every inline reply skip under a MEMBER guard in sgc-calls.
     # The action still checks that the actor has write access before running.
+    # Fork PRs get no secrets on this event, so they are skipped rather than failing.
     if: >
       github.actor != 'dependabot[bot]'
       && github.actor != 'github-actions[bot]'
+      && github.event.pull_request.head.repo.full_name == github.repository
       && contains(github.event.comment.body, '@claude')
     runs-on: ubuntu-latest
     timeout-minutes: 30
