@@ -70,6 +70,8 @@ In roughly the order this team cares about them.
 
 9. **Dependencies.** For a version bump outside the automated dependabot flow, ask what changed upstream and whether a runtime dependency belongs in `devDependencies`.
 
+10. **Stale documents.** Check `AGENTS.md`, `docs/sending.md` and this file against the diff. Flag a sentence that the PR makes false, quote it, and suggest the corrected text. Flag a rule that a new check in the PR now enforces, so the author can delete it.
+
 ## How much to post
 
 - Post only findings you are confident are real. Verify against the current files first. If you are guessing, frame it as a `question:` or leave it out.
