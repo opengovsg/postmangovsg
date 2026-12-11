@@ -1,7 +1,5 @@
 import axios from 'axios'
 
-import { setGAUserId } from './ga.service'
-
 async function getOtpWithEmail(email: string): Promise<void> {
   try {
     await axios.post('/auth/otp', {
@@ -49,13 +47,7 @@ async function getUser(): Promise<{ email: string; id: number } | undefined> {
 // Resolves true if the session was a one.gov.sg login
 async function logout(): Promise<boolean> {
   const response = await axios.get('/auth/logout')
-  setUserAnalytics(null)
   return !!response.data?.oneGovSg
-}
-
-function setUserAnalytics(user?: { email: string; id: number } | null) {
-  // set user id to track logged in user
-  setGAUserId(user?.id || null)
 }
 
 function errorHandler(e: unknown, customHandlers: any = {}) {
@@ -72,11 +64,4 @@ function errorHandler(e: unknown, customHandlers: any = {}) {
   throw new Error(`${e}`)
 }
 
-export {
-  getOtpWithEmail,
-  loginWithOtp,
-  loginWithOneGovSg,
-  getUser,
-  logout,
-  setUserAnalytics,
-}
+export { getOtpWithEmail, loginWithOtp, loginWithOneGovSg, getUser, logout }

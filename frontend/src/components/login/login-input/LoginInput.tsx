@@ -26,13 +26,7 @@ import {
   loginWithOtp,
   loginWithOneGovSg,
   getUser,
-  setUserAnalytics,
 } from 'services/auth.service'
-import {
-  GA_USER_EVENTS,
-  sendUserEvent,
-  sendException,
-} from 'services/ga.service'
 
 const RESEND_WAIT_TIME = 30000
 
@@ -80,7 +74,6 @@ const Login = () => {
     } catch (err) {
       setCanResend(true)
       openErrorModal((err as Error).message)
-      sendException((err as Error).message)
     }
   }
 
@@ -89,11 +82,9 @@ const Login = () => {
       await loginWithOtp(email, otp)
       setAuthenticated(true)
       setAuthContextEmail(email)
-      const user = await getUser()
-      setUserAnalytics(user)
+      await getUser()
     } catch (err) {
       openErrorModal((err as Error).message)
-      sendException((err as Error).message)
     }
   }
 
@@ -107,13 +98,11 @@ const Login = () => {
       }
       setAuthenticated(true)
       setAuthContextEmail(user.email)
-      setUserAnalytics(user)
       navigate('/campaigns', { replace: true })
     } catch (err) {
       // Leave the callback route after a failed sign-in.
       navigate('/login', { replace: true })
       openErrorModal((err as Error).message)
-      sendException((err as Error).message)
     }
   }
 
@@ -130,7 +119,6 @@ const Login = () => {
   }
 
   async function resend() {
-    sendUserEvent(GA_USER_EVENTS.RESEND_OTP)
     setIsResending(true)
     await sendOtp()
     setIsResending(false)
