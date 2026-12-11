@@ -1,0 +1,52 @@
+name: Claude Review Reply
+
+on:
+  pull_request_review_comment:
+    types: [created]
+
+jobs:
+  respond-to-review-reply:
+    # No author_association allow-list: GitHub reports org members as CONTRIBUTOR on
+    # this event, which made every inline reply skip under a MEMBER guard in sgc-calls.
+    # The action still checks that the actor has write access before running.
+    # Fork PRs get no secrets on this event, so they are skipped rather than failing.
+    if: >
+      github.actor != 'dependabot[bot]'
+      && github.actor != 'github-actions[bot]'
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && contains(github.event.comment.body, '@claude')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: read
+      id-token: write
+      actions: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - name: Run Claude review reply
+        uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1.0.296
+        with:
+          claude_code_oauth_token: ${{ secrets.ANTHROPIC_AWS_API_KEY }}
+          trigger_phrase: "@claude"
+          # Pinned, not left to defaults: no fork PRs, and only users with write access
+          # can start a run, so public commenters never reach Claude or its bill.
+          allow_fork_prs: "false"
+          allowed_non_write_users: ""
+          # Without --permission-mode default the action uses auto mode, where a safety review
+          # can approve tools outside --allowedTools.
+          claude_args: |
+            --model claude-opus-5-5
+            --effort high
+            --permission-mode default
+            --append-system-prompt "You are responding to a PR review-thread comment that mentioned @claude. Inspect the original review finding, the thread conversation, the latest PR diff and the current files. Follow the 'Replying in a review thread' section of REVIEW.md. If the finding is fixed, confirm briefly. If it is not fixed, explain the remaining gap and the smallest next fix. If the reply is not about a fix, answer only the question asked. Do not edit files, commit code, resolve threads or add reactions."
+            --allowedTools "Bash(gh pr diff:*),Bash(gh pr view:*),Read,Glob,Grep"
+        env:
+          CLAUDE_CODE_USE_ANTHROPIC_AWS: "1"
+          ANTHROPIC_AWS_API_KEY: ${{ secrets.ANTHROPIC_AWS_API_KEY }}
+          ANTHROPIC_AWS_WORKSPACE_ID: ${{ vars.ANTHROPIC_AWS_WORKSPACE_ID }}
+          AWS_REGION: us-east-1
