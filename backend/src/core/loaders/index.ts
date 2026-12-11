@@ -3,7 +3,6 @@ import securityHeadersLoader from './security-headers.loader'
 import expressLoader from './express.loader'
 import sessionLoader from './session.loader'
 import sequelizeLoader from './sequelize.loader'
-import cloudwatchLoader from './cloudwatch.loader'
 import uploadQueueLoader from './upload-queue.loader'
 import {
   InitAuthService,
@@ -19,7 +18,6 @@ const loaders = async ({ app }: { app: Application }): Promise<void> => {
   ;(app as any).oneGovSgService = InitOneGovSgService(redisService)
   ;(app as any).credentialService = InitCredentialService(redisService)
   securityHeadersLoader({ app })
-  await cloudwatchLoader()
   await sequelizeLoader()
   await sessionLoader({ app })
   await expressLoader({ app })
