@@ -1,5 +1,5 @@
 /* oxlint-disable no-console */
-import axios, { AxiosResponse } from 'axios'
+import axios, { AxiosResponse, CancelToken } from 'axios'
 import { loggerWithLabel } from '@core/logger'
 
 const logger = loggerWithLabel(module)
@@ -8,16 +8,35 @@ const logger = loggerWithLabel(module)
  * Gets metadata for ec2 instance
  * @see https://github.com/axios/axios/issues/647#issuecomment-322209906
  */
-const queryAwsMetadata = (): Promise<AxiosResponse> => {
-  const CancelToken = axios.CancelToken
-  const source = CancelToken.source()
+const queryAwsMetadata = async (): Promise<AxiosResponse> => {
+  // give each request its own timer.
+  // otherwise, a token request that times out also cancels
+  // the instance ID read that is sent after it
+  const timeout = (): CancelToken => {
+    const source = axios.CancelToken.source()
+    setTimeout(() => {
+      source.cancel('Getting AWS metadata timed out')
+    }, 1000)
+    return source.token
+  }
 
-  setTimeout(() => {
-    source.cancel('Getting AWS metadata timed out')
-  }, 1000)
+  // ask the metadata service for a session token first.
+  // otherwise, an instance that requires IMDSv2 rejects the read below
+  // with a 401, and the app starts without its CloudWatch log transport
+  const token = await axios
+    .put('http://169.254.169.254/latest/api/token', null, {
+      headers: { 'X-aws-ec2-metadata-token-ttl-seconds': '60' },
+      cancelToken: timeout(),
+    })
+    .then((resp) => resp.data)
+    // carry on without a token when the token request fails.
+    // otherwise, an instance that still accepts IMDSv1 but drops the
+    // token reply before it reaches the container loses its instance ID
+    .catch(() => undefined)
 
   return axios.get('http://169.254.169.254/latest/meta-data/instance-id', {
-    cancelToken: source.token,
+    headers: token ? { 'X-aws-ec2-metadata-token': token } : {},
+    cancelToken: timeout(),
   })
 }
 
