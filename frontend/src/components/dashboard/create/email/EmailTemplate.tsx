@@ -327,7 +327,7 @@ const EmailTemplate = ({
               fill up this{' '}
               <a
                 className={styles.uploadLogoLink}
-                href={i18n._(LINKS.uploadLogoUrl)}
+                href={i18n._(LINKS.contactUsUrl)}
                 target="_blank"
                 rel="noopener noreferrer"
               >
