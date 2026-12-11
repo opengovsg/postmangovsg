@@ -81,6 +81,6 @@ Read [docs/sending.md](docs/sending.md) before changing this path. In short: the
 - Every changed line should trace to the task. Reviewers on this repo most often ask "why is this here?", so leave unrelated cleanup out and explain a non-obvious change in the PR description.
 - Prefer simple code over speculative guards. Validate at trust boundaries: request bodies with celebrate, uploaded CSVs, callbacks. Do not validate config that operators control.
 - Reuse before writing. Check `shared/src/utils` and the channel's existing services before adding a helper or a constant that already exists elsewhere.
-- A comment says what the code cannot: why a condition, threshold or config choice exists and what breaks without it.
+- Write as few comments as possible. Most code needs none. Make the code say it first, with a clearer name or a smaller function. Keep a comment only when removing it would leave a reader unable to tell what breaks, such as a non-obvious condition, threshold or config choice. Do not restate the code, describe history or leave follow-up notes.
 - A test asserts what a caller sees: the response, the stored row, the message sent. Name it after the behaviour in plain words.
 - This repository is public. Keep internal links, incident details and people's names out of code, commits and PRs.

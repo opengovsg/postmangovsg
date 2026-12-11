@@ -64,7 +64,7 @@ In roughly the order this team cares about them.
 
 6. **Data access.** Ask whether writes that must succeed together share a transaction. Flag a query inside a loop where one bulk query works, and a new query shape on `email_messages` or another large table without an index to serve it. Tie every performance comment to a concrete path. Do not speculate.
 
-7. **Scope and simplicity.** Ask "why is this here?" about a change the PR description does not explain. Push back on a wrapper, option or config knob with one caller, and on a helper or constant that already exists in `shared` or the channel's services.
+7. **Scope and simplicity.** Ask "why is this here?" about a change the PR description does not explain. Push back on a wrapper, option or config knob with one caller, and on a helper or constant that already exists in `shared` or the channel's services. Flag a new code comment that restates the code, and do not ask for a comment where a clearer name would do.
 
 8. **Tests.** Flag a test name that does not match what the test asserts, a test that passes without the change, and near-duplicate cases. For a change to the worker or to a plpgsql function, ask how the author verified it, because no test did.
 
