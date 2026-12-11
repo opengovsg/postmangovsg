@@ -3,7 +3,7 @@ import axios from 'axios'
 import { createContext, useState, useEffect } from 'react'
 import type { ReactNode, Dispatch, SetStateAction } from 'react'
 
-import { getUser, logout, setUserAnalytics } from 'services/auth.service'
+import { getUser, logout } from 'services/auth.service'
 
 interface ContextProps {
   isAuthenticated: boolean
@@ -25,8 +25,6 @@ const AuthContextProvider = ({ children }: { children: ReactNode }) => {
         const user = await getUser()
         setAuthenticated(!!user?.email)
         setEmail(user?.email || '')
-
-        setUserAnalytics(user)
       } catch (err) {
         // is unauthorized
       }

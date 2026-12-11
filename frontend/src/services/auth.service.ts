@@ -1,4 +1,3 @@
-import * as Sentry from '@sentry/browser'
 import axios from 'axios'
 
 async function getOtpWithEmail(email: string): Promise<void> {
@@ -48,17 +47,7 @@ async function getUser(): Promise<{ email: string; id: number } | undefined> {
 // Resolves true if the session was a one.gov.sg login
 async function logout(): Promise<boolean> {
   const response = await axios.get('/auth/logout')
-  setUserAnalytics(null)
   return !!response.data?.oneGovSg
-}
-
-function setUserAnalytics(user?: { email: string; id: number } | null) {
-  Sentry.configureScope((scope) => {
-    const scopeUser = user?.email
-      ? { email: user?.email, id: `${user?.id}` }
-      : null
-    scope.setUser(scopeUser)
-  })
 }
 
 function errorHandler(e: unknown, customHandlers: any = {}) {
@@ -75,11 +64,4 @@ function errorHandler(e: unknown, customHandlers: any = {}) {
   throw new Error(`${e}`)
 }
 
-export {
-  getOtpWithEmail,
-  loginWithOtp,
-  loginWithOneGovSg,
-  getUser,
-  logout,
-  setUserAnalytics,
-}
+export { getOtpWithEmail, loginWithOtp, loginWithOneGovSg, getUser, logout }

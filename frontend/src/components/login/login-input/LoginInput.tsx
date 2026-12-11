@@ -26,7 +26,6 @@ import {
   loginWithOtp,
   loginWithOneGovSg,
   getUser,
-  setUserAnalytics,
 } from 'services/auth.service'
 
 const RESEND_WAIT_TIME = 30000
@@ -83,8 +82,7 @@ const Login = () => {
       await loginWithOtp(email, otp)
       setAuthenticated(true)
       setAuthContextEmail(email)
-      const user = await getUser()
-      setUserAnalytics(user)
+      await getUser()
     } catch (err) {
       openErrorModal((err as Error).message)
     }
@@ -100,7 +98,6 @@ const Login = () => {
       }
       setAuthenticated(true)
       setAuthContextEmail(user.email)
-      setUserAnalytics(user)
       navigate('/campaigns', { replace: true })
     } catch (err) {
       // Leave the callback route after a failed sign-in.

@@ -13,7 +13,6 @@ import { getUser, loginWithOneGovSg } from 'services/auth.service'
 jest.mock('services/auth.service', () => ({
   getUser: jest.fn(),
   loginWithOneGovSg: jest.fn(),
-  setUserAnalytics: jest.fn(),
 }))
 
 const Campaigns = () => {
