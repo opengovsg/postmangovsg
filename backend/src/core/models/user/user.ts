@@ -108,7 +108,7 @@ export class User extends Model<User> {
     })
 
     // If domain doesn't exist, create it in the database with the default Agency value
-    if (domain == null) {
+    if (domain === null) {
       logger.info({
         message: `Creating new domain ${emailDomain}`,
         action: 'populateDomain',

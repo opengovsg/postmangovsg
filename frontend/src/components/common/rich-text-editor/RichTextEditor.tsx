@@ -170,7 +170,7 @@ const RichTextEditor = ({
         .get('text-align')
       if (
         firstBlockType !== 'unstyled' ||
-        (firstBlockAlignment && firstBlockAlignment != 'left')
+        (firstBlockAlignment && firstBlockAlignment !== 'left')
       ) {
         hidePlaceholder = true
       } else {

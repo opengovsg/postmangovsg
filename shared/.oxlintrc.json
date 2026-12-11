@@ -27,6 +27,7 @@
     // Options marked (eslint 8 default) pin the defaults eslint 8 / typescript-eslint 5
     // applied; oxlint follows the newer eslint 9 / typescript-eslint 8 defaults.
     "constructor-super": "error",
+    "eqeqeq": "error",
     "for-direction": "error",
     "getter-return": "error",
     "no-async-promise-executor": "error",
